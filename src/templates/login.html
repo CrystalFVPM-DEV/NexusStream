@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusStream - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0a0a0a; color: #ededed; }
+        .glass { background: rgba(23, 23, 23, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="p-8 flex items-center justify-center min-h-screen">
+    <div class="max-w-md w-full glass rounded-xl p-8 text-center">
+        <h1 class="text-3xl font-bold tracking-tight text-white mb-6">Login to NexusStream</h1>
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-400 text-left mb-1">Username:</label>
+                <input type="text" id="username" name="username" required
+                       class="block w-full px-4 py-2 rounded-md bg-gray-800 border border-gray-700 text-white focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-400 text-left mb-1">Password:</label>
+                <input type="password" id="password" name="password" required
+                       class="block w-full px-4 py-2 rounded-md bg-gray-800 border border-gray-700 text-white focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white px-6 py-2 rounded-full font-medium hover:bg-blue-700 transition mt-6">Login</button>
+            <div id="errorMessage" class="error-message text-red-500 text-sm mt-4 hidden"></div>
+        </form>
+        <a href="/" class="block text-sm text-gray-400 hover:text-white transition mt-8">Back to Home</a>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessageDiv = document.getElementById('errorMessage');
+
+            errorMessageDiv.classList.add('hidden'); // Hide error message initially
+
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (response.ok) {
+                    // If login is successful, redirect to the admin page
+                    window.location.href = '/admin';
+                } else {
+                    // If login fails, display server error message
+                    const errorData = await response.json();
+                    errorMessageDiv.textContent = errorData.detail || 'Login failed.';
+                    errorMessageDiv.classList.remove('hidden'); // Show error message
+                }
+            } catch (error) {
+                // Catch network or server errors
+                errorMessageDiv.textContent = 'Network or server error.';
+                errorMessageDiv.classList.remove('hidden'); // Show error message
+                console.error('Network or server error:', error); // Log for debugging
+            }
+        });
+    </script>
+</body>
+</html>

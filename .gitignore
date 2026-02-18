@@ -1,0 +1,9 @@
+.env
+.admin_credentials
+__pycache__/
+*.pyc
+aider*
+public/*
+!public/.gitkeep
+.DS_Store
+*.log
